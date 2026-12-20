@@ -1,0 +1,25 @@
+# Burslem Family History
+
+> An independently edited archive of Burslem family biographies from 1662 to 1923, drawing on parish registers, service records, court reports and newspapers.
+
+Each biography gives a chronological narrative, a table of key facts and links to related family members. Dates qualified with c. or after are uncertain in the records.
+
+## Biographies
+
+- [William Burslem MP](https://burslem.org/posts/william-burslem-mp): William Burslem MP (1662 – 1716). Parliamentary attorney and twice Mayor of Newcastle-under-Lyme.
+- [Reverend Daniel Burslem, M.A.](https://burslem.org/posts/reverend-daniel-burslem-ma): Reverend Daniel Burslem, M.A. (1690 — 1780). Rector of Great Fransham for over half a century.
+- [Reverend Samuel Burslem, M.A.](https://burslem.org/posts/reverend-samuel-burslem-ma): Reverend Samuel Burslem, M.A. (c. 1701 — 1785). Oxford divine and eminent Latin schoolmaster.
+- [Captain Francis Burslem RN](https://burslem.org/posts/captain-francis-burslem-rn): Captain Francis Burslem RN (1723 — 1801). Royal Navy captain shaped by Quiberon Bay.
+- [Phillip James Burslem](https://burslem.org/posts/phillip-james-burslem): Phillip James Burslem (1763 — 1780). Young militia ensign and tragic duel in Plymouth.
+- [Captain George James Burslem](https://burslem.org/posts/captain-george-james-burslem): Captain George James Burslem (1809 — 1882). Army officer, court-martials, and Victorian fall.
+- [Major Rollo Gillespie Burslem](https://burslem.org/posts/major-rollo-gillespie-burslem): Major Rollo Gillespie Burslem (1813 — 1896). Soldier-explorer of the Afghan campaigns.
+- [Dr. Willoughby Marshall Burslem](https://burslem.org/posts/dr-willoughby-marshall-burslem): Dr. Willoughby Marshall Burslem (1818 — 1889). Physician whose research shaped Bournemouth’s rise.
+- [John Godolphin Burslem](https://burslem.org/posts/john-godolphin-burslem): John Godolphin Burslem (1842 — 1923). Global pioneer across New Zealand, Australia, and Africa.
+- [Rollo Burslem](https://burslem.org/posts/rollo-burslem): Rollo Burslem (1843 — 1891). Quiet life from Windsor Castle to London care.
+- [Godolphin Finney Burslem](https://burslem.org/posts/godolphin-finney-burslem): Godolphin Finney Burslem (1855 — After 1910). Zulu War veteran turned notorious society impostor.
+
+## Other pages
+
+- [Map of family locations](https://burslem.org/map): places of birth, service, residence and death
+- [Submit a Burslem](https://burslem.org/submit): send records, corrections or family documents
+- [RSS feed](https://burslem.org/feed.xml)

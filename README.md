@@ -34,12 +34,12 @@ Keep the full folder together and publish only `site/`.
 
 | Area | Implementation |
 | --- | --- |
-| Home | `site/index.html` contains the hero, century buttons and cards. `site/assets/app.js` groups cards, combines query and century filters, and handles searches from other pages via the q parameter. |
+| Home | `site/index.html` contains the hero, century buttons and the register of lives. Each card draws its lifespan on a shared 1650 to 1930 scale from its `--born` and `--died` style values. `site/assets/app.js` combines query and century filters and handles searches from other pages via the q parameter. |
 | Navigation | `partials/` holds the header, slide-out menu and footer. A Python script embeds them into each page. The menu supports keyboard focus, Escape, the backdrop and swipe dismissal. |
-| Reading | The shared stylesheet supplies typography, cards and responsive layout. The script builds a table of contents for articles with at least three h2 elements with IDs, plus reading progress and a return-to-top button. |
+| Reading | The shared stylesheet supplies typography (IM Fell English and Source Serif 4, self-hosted in `site/fonts/`), the register and responsive layout. The script builds a table of contents for articles with at least three h2 elements with IDs, a lifespan scale from the menu's `data-born` and `data-died` values, reading progress and a return-to-top button. |
 | Map | `site/map.html` uses Mapbox GL JS and `site/data/locations.geojson`. People with identical coordinates share a popup. An HTML directory remains available when the map or location request fails. Points can represent towns rather than exact buildings. |
 | Contributions | `site/submit.html` collects text and contact details. `site/assets/submit.js` requests a reCAPTCHA token before submitting to Formspree. No form entry is automatically published. The form has no file upload field. |
-| Discovery | Each article has a canonical URL, social descriptions and Person JSON-LD. The catalog script produces `site/feed.xml`, `site/sitemap.xml` and the map directory. The robots file advertises the sitemap. GA4 is included on the public pages. |
+| Discovery | Each article has a canonical URL, a visible breadcrumb and standfirst, social descriptions, a share image and hand-written Person JSON-LD with an `@id` and documented family links (`parent`, `children`, `sibling`, `relatedTo`). The catalog script produces `site/feed.xml`, `site/sitemap.xml`, `site/llms.txt`, the map directory and the generated `data-catalog` JSON-LD (Article and BreadcrumbList on each biography, Organization, WebSite and ItemList on the homepage). `scripts/make_share_images.py` draws the 1200x630 images in `site/images/share/` and needs Pillow. The robots file advertises the sitemap. GA4 is included on the public pages. |
 | Delivery | The Git remote is [leojmelsrub/burslem-family](https://github.com/leojmelsrub/burslem-family). The project serves `site/` on Cloudflare. `wrangler.jsonc` points to this folder. `_redirects` maps historical filenames and `_headers` sets cache policy. `site/404.html` provides the missing-page response. |
 | Caching | On HTTPS the service worker caches core assets and previously visited pages. It checks the network first for pages and map data. It skips non-GET and external requests. The CSS and JS version and worker cache number must agree. |
 
@@ -109,11 +109,11 @@ order and a link inside `.menu-pages` in `partials/nav-menu.html`.
 Adapt these illustrative entries to the real person.
 
 ```html
-<a class="post-card" data-century="1800s" id="posts-example-name-html" href="/posts/example-name.html"><h2>Example Name</h2><p class="post-snippet">One short, distinctive sentence.</p></a>
-<a class="menu-child" href="/posts/example-name.html">Example Name</a>
+<a class="post-card" data-century="1800s" style="--born:1820;--died:1890" id="posts-example-name-html" href="/posts/example-name.html"><h2>Example Name</h2><p class="post-years">1820–1890</p><p class="post-snippet">One short, distinctive sentence.</p><span class="lifeline" aria-hidden="true"></span></a>
+<a class="menu-child" data-born="1820" data-died="1890" data-years="1820–1890" href="/posts/example-name.html">Example Name</a>
 ```
 
-Add a matching timeline chip if this introduces a new century. Update
+Add `data-circa` to both entries when the birth year is approximate and `data-open` when the death is only bounded (for example "after 1910"); the lifeline then draws a dotted start or a fading end. Give the page a `<p class="standfirst">` after the metadata line, a breadcrumb like the existing posts, and a Person `@id` of the canonical URL plus `#person`. Add family links to the Person only when the biography states them. Add a matching timeline chip if this introduces a new century. Update
 relevant related-person links in both directions where appropriate.
 
 For each documented place add a Point feature to the GeoJSON collection.
@@ -127,6 +127,7 @@ this handoff.
 
 ```sh
 python3 scripts/sync_partials.py
+python3 scripts/make_share_images.py
 python3 scripts/sync_catalog.py
 npm test
 ```

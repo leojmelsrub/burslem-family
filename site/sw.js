@@ -1,7 +1,7 @@
-const CACHE_NAME = 'ss-site-v145';
+const CACHE_NAME = 'ss-site-v146';
 const CORE_ASSETS = [
-  '/', '/assets/style.css?v=145', '/assets/app.js?v=145',
-  '/assets/submit.js?v=145', '/assets/map.js?v=145',
+  '/', '/assets/style.css?v=146', '/assets/app.js?v=146',
+  '/assets/submit.js?v=146', '/assets/map.js?v=146',
   '/images/logo.png.webp', '/images/crest.png', '/images/search-icon.png',
   '/data/locations.geojson'
 ];

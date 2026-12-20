@@ -60,26 +60,7 @@
 
   if (list) {
     const chips = document.querySelectorAll('.timeline-chip');
-    const sections = new Map();
     const cards = Array.from(list.querySelectorAll('.post-card'));
-    for (const card of cards) {
-      const century = card.dataset.century;
-      if (!sections.has(century)) {
-        const section = document.createElement('section');
-        section.id = 'century-' + century;
-        section.className = 'century-group';
-        const heading = document.createElement('h2');
-        heading.className = 'century-title';
-        heading.textContent = century;
-        const group = document.createElement('div');
-        group.className = 'post-list-group';
-        section.append(heading, group);
-        list.append(section);
-        sections.set(century, group);
-      }
-      sections.get(century).append(card);
-    }
-    list.dataset.grouped = 'true';
     const empty = document.querySelector('.no-results');
     let active = 'all';
 
@@ -88,9 +69,6 @@
       for (const card of cards) {
         card.hidden = (active !== 'all' && active !== card.dataset.century)
           || !card.textContent.toLowerCase().includes(query);
-      }
-      for (const group of sections.values()) {
-        group.parentElement.hidden = !group.querySelector('.post-card:not([hidden])');
       }
       for (const chip of chips) {
         const selected = chip.dataset.century === active;
@@ -121,6 +99,19 @@
     filter();
   }
 
+  // Lifespans come from the menu, so every biography can place itself among the others.
+  const lives = Array.from(menu.querySelectorAll('.menu-child[data-born]')).map(link => ({
+    link,
+    born: Number(link.dataset.born),
+    died: Number(link.dataset.died),
+    circa: link.hasAttribute('data-circa'),
+    open: link.hasAttribute('data-open'),
+    years: link.dataset.years
+  }));
+  const AXIS_START = 1650;
+  const AXIS_SPAN = 280;
+  const position = year => ((year - AXIS_START) / AXIS_SPAN * 100) + '%';
+
   if (article) {
     const headings = article.querySelectorAll('h2[id]');
     if (headings.length >= 3 && !article.querySelector('.toc')) {
@@ -140,6 +131,42 @@
       }
       toc.append(title, links);
       article.querySelector('.bio-header').after(toc);
+    }
+    const self = lives.find(life => life.link.classList.contains('is-active'));
+    const header = article.querySelector('.bio-header');
+    if (self && header) {
+      const figure = document.createElement('figure');
+      figure.className = 'life-scale';
+      figure.setAttribute('aria-hidden', 'true');
+      const track = document.createElement('div');
+      track.className = 'life-scale-track';
+      const rows = lives.length;
+      lives.forEach((life, index) => {
+        const bar = document.createElement('span');
+        bar.className = 'life-scale-bar' + (life === self ? ' is-self' : '')
+          + (life.open ? ' is-open' : '') + (life.circa ? ' is-circa' : '');
+        bar.style.left = position(life.born);
+        bar.style.width = ((life.died - life.born) / AXIS_SPAN * 100) + '%';
+        bar.style.top = (6 + index * (44 / Math.max(1, rows - 1))) + 'px';
+        track.append(bar);
+      });
+      const axis = document.createElement('div');
+      axis.className = 'life-scale-axis';
+      for (let year = AXIS_START; year < AXIS_START + AXIS_SPAN; year += 50) {
+        const label = document.createElement('span');
+        label.style.left = position(year);
+        label.textContent = year;
+        axis.append(label);
+      }
+      const caption = document.createElement('figcaption');
+      caption.className = 'life-scale-caption';
+      caption.textContent = 'This life in red, among the ' + (rows - 1) + ' other Burslems on this site.';
+      figure.append(track, axis, caption);
+      header.append(figure);
+    }
+    for (const link of article.querySelectorAll('.related a')) {
+      const life = lives.find(entry => entry.link.pathname === link.pathname);
+      if (life) link.dataset.years = life.years;
     }
     const progress = document.createElement('div');
     progress.className = 'reading-progress';

@@ -17,7 +17,8 @@
 <meta name="twitter:image" content="https://burslem.org/images/logo.png.webp">
 <title>Locations Map</title>
 <link rel="alternate" type="application/rss+xml" title="Burslem Family History" href="/feed.xml">
-<link rel="stylesheet" href="/assets/style.css?v=145">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/im-fell-english-v14.woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css?v=146">
 <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GZPJBGZ91L"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GZPJBGZ91L');</script>
@@ -33,17 +34,17 @@
     </div>
   </div>
 </header><!-- /partial:nav-header --><!-- partial:nav-menu --><div class="menu" id="site-menu" role="dialog" aria-label="Browse biographies" aria-modal="true" inert data-menu><div class="menu-inner"><div class="menu-pin"><div class="menu-header"><div class="menu-title">Browse</div><button class="menu-close" type="button" data-menu-close aria-label="Close menu">Close</button></div><a class="menu-pin-link" href="/index.html"><svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>Home</a><a class="menu-pin-link" href="/map.html"><svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Map</a></div><div class="menu-pages">
-<a class="menu-child" href="/posts/william-burslem-mp.html">William Burslem MP</a>
-<a class="menu-child" href="/posts/reverend-daniel-burslem-ma.html">Reverend Daniel Burslem, M.A.</a>
-<a class="menu-child" href="/posts/reverend-samuel-burslem-ma.html">Reverend Samuel Burslem, M.A.</a>
-<a class="menu-child" href="/posts/captain-francis-burslem-rn.html">Captain Francis Burslem RN</a>
-<a class="menu-child" href="/posts/phillip-james-burslem.html">Phillip James Burslem</a>
-<a class="menu-child" href="/posts/captain-george-james-burslem.html">Captain George James Burslem</a>
-<a class="menu-child" href="/posts/major-rollo-gillespie-burslem.html">Major Rollo Gillespie Burslem</a>
-<a class="menu-child" href="/posts/dr-willoughby-marshall-burslem.html">Dr. Willoughby Marshall Burslem</a>
-<a class="menu-child" href="/posts/john-godolphin-burslem.html">John Godolphin Burslem</a>
-<a class="menu-child" href="/posts/rollo-burslem.html">Rollo Burslem</a>
-<a class="menu-child" href="/posts/godolphin-finney-burslem.html">Godolphin Finney Burslem</a></div><div class="menu-divider"></div><div class="menu-footer"><a class="nav-submit" href="/submit.html">Submit a Burslem</a></div></div></div><div class="menu-scrim" data-menu-scrim></div><!-- /partial:nav-menu --><div class="site-shell"><main><section class="hero"><h1>Locations Map</h1><p class="hero-sub">Explore places connected to the Burslem family across time.</p></section><div class="content"><div class="map-panel"><div id="map" class="mapbox" aria-label="Burslem family locations map"></div><div class="map-legend"><h2>Locations</h2><p>Tap a marker to see the person and place.</p></div><details class="map-fallback"><summary>Browse locations by person</summary><ul class="map-fallback-list">
+<a class="menu-child" data-born="1662" data-died="1716" data-years="1662–1716" href="/posts/william-burslem-mp.html">William Burslem MP</a>
+<a class="menu-child" data-born="1690" data-died="1780" data-years="1690–1780" href="/posts/reverend-daniel-burslem-ma.html">Reverend Daniel Burslem, M.A.</a>
+<a class="menu-child" data-born="1701" data-died="1785" data-circa data-years="c. 1701–1785" href="/posts/reverend-samuel-burslem-ma.html">Reverend Samuel Burslem, M.A.</a>
+<a class="menu-child" data-born="1723" data-died="1801" data-years="1723–1801" href="/posts/captain-francis-burslem-rn.html">Captain Francis Burslem RN</a>
+<a class="menu-child" data-born="1763" data-died="1780" data-years="1763–1780" href="/posts/phillip-james-burslem.html">Phillip James Burslem</a>
+<a class="menu-child" data-born="1809" data-died="1882" data-years="1809–1882" href="/posts/captain-george-james-burslem.html">Captain George James Burslem</a>
+<a class="menu-child" data-born="1813" data-died="1896" data-years="1813–1896" href="/posts/major-rollo-gillespie-burslem.html">Major Rollo Gillespie Burslem</a>
+<a class="menu-child" data-born="1818" data-died="1889" data-years="1818–1889" href="/posts/dr-willoughby-marshall-burslem.html">Dr. Willoughby Marshall Burslem</a>
+<a class="menu-child" data-born="1842" data-died="1923" data-years="1842–1923" href="/posts/john-godolphin-burslem.html">John Godolphin Burslem</a>
+<a class="menu-child" data-born="1843" data-died="1891" data-years="1843–1891" href="/posts/rollo-burslem.html">Rollo Burslem</a>
+<a class="menu-child" data-born="1855" data-died="1910" data-open data-years="1855–after 1910" href="/posts/godolphin-finney-burslem.html">Godolphin Finney Burslem</a></div><div class="menu-divider"></div><div class="menu-footer"><a class="nav-submit" href="/submit.html">Submit a Burslem</a></div></div></div><div class="menu-scrim" data-menu-scrim></div><!-- /partial:nav-menu --><div class="site-shell"><main><section class="hero"><h1>Locations Map</h1><p class="hero-sub">Explore places connected to the Burslem family across time.</p></section><div class="content"><div class="map-panel"><div id="map" class="mapbox" aria-label="Burslem family locations map"></div><div class="map-legend"><h2>Locations</h2><p>Tap a marker to see the person and place.</p></div><details class="map-fallback"><summary>Browse locations by person</summary><ul class="map-fallback-list">
 <li><a href="/posts/william-burslem-mp.html">William Burslem MP</a> &middot; Newcastle-under-Lyme, Staffordshire / Hanley, Staffordshire</li>
 <li><a href="/posts/captain-francis-burslem-rn.html">Captain Francis Burslem RN</a> &middot; Packington, Leicestershire / Youghal, County Cork</li>
 <li><a href="/posts/captain-george-james-burslem.html">Captain George James Burslem</a> &middot; Calcutta (Kolkata), India / Limerick, Ireland</li>
@@ -55,6 +56,6 @@
 <li><a href="/posts/reverend-daniel-burslem-ma.html">Reverend Daniel Burslem, M.A.</a> &middot; Newcastle-under-Lyme, Staffordshire / Great Fransham, Norfolk</li>
 <li><a href="/posts/reverend-samuel-burslem-ma.html">Reverend Samuel Burslem, M.A.</a> &middot; Oxford, Oxfordshire / Market Drayton, Shropshire</li>
 <li><a href="/posts/rollo-burslem.html">Rollo Burslem</a> &middot; Portsea, Hampshire / Reading, Berkshire</li>
-</ul></details></div></div></main></div><!-- partial:footer --><footer class="footer">Vibecoded with AI in Portland, OR.</footer><!-- /partial:footer --><script src="/assets/app.js?v=145"></script>
+</ul></details></div></div></main></div><!-- partial:footer --><footer class="footer">Vibecoded with AI in Portland, OR.</footer><!-- /partial:footer --><script src="/assets/app.js?v=146"></script>
 <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
-<script src="/assets/map.js?v=145" data-token="pk.eyJ1IjoibGVvam1lbHNydWIiLCJhIjoiY21sZTFsMWNjMHAyNjNjcHgxZjBneGJpZSJ9.xg_Ip8U3yMLdjVk3asp9Kw"></script></body></html>
+<script src="/assets/map.js?v=146" data-token="pk.eyJ1IjoibGVvam1lbHNydWIiLCJhIjoiY21sZTFsMWNjMHAyNjNjcHgxZjBneGJpZSJ9.xg_Ip8U3yMLdjVk3asp9Kw"></script></body></html>

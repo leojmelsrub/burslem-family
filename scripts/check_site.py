@@ -98,11 +98,14 @@ def check():
                         f'{url} incorrect asset version or cache entry for {reference}')
             if link.fragment and route in pages:
                 require(link.fragment in pages[route].ids, f'{url} missing anchor {reference}')
-        scripts = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page.source, re.S)
-        data = [json.loads(script) for script in scripts]
+        scripts = re.findall(r'<script type="application/ld\+json"([^>]*)>(.*?)</script>', page.source, re.S)
+        data = [json.loads(script) for _, script in scripts]
+        authored = [item for (attributes, _), item in zip(scripts, data) if 'data-catalog' not in attributes]
+        require(len(scripts) - len(authored) <= 1, f'{url} has more than one generated JSON-LD block')
         if url in bios:
-            require(len(data) == 1 and data[0].get('@type') == 'Person', f'{url} missing Person')
-            person = data[0]
+            require(len(authored) == 1 and authored[0].get('@type') == 'Person', f'{url} missing Person')
+            person = authored[0]
+            require(person.get('@id') == canonical(url) + '#person', f'{url} Person @id must match the canonical URL')
             require(person['name'] == bios[url] and person['url'] == canonical(url),
                     f'{url} wrong Person name or URL')
             for key in ('description', 'og:description', 'twitter:description'):
@@ -115,7 +118,7 @@ def check():
 
     home = pages['/index.html'].source
     chips = set(re.findall(r'<button class="timeline-chip[^"]*" data-century="([^"]+)"', home))
-    for kind, pattern in [('menu', r'<a class="menu-child" href="([^"]+)">([^<]+)</a>'),
+    for kind, pattern in [('menu', r'<a class="menu-child"[^>]*href="([^"]+)">([^<]+)</a>'),
                           ('cards', r'<a class="post-card"[^>]*href="([^"]+)"><h2>([^<]+)</h2>')]:
         entries = re.findall(pattern, home)
         require(len(entries) == len(bios) and {url: unescape(name) for url, name in entries} == bios,
