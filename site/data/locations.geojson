@@ -29,7 +29,7 @@
       "properties": {
         "person": "William Burslem MP",
         "place": "Hanley, Staffordshire",
-        "role": "birth",
+        "role": "career",
         "url": "/posts/william-burslem-mp.html"
       }
     },
@@ -77,7 +77,7 @@
       "properties": {
         "person": "Captain George James Burslem",
         "place": "Calcutta (Kolkata), India",
-        "role": "career",
+        "role": "birth",
         "url": "/posts/captain-george-james-burslem.html"
       }
     },
@@ -93,7 +93,7 @@
       "properties": {
         "person": "Captain George James Burslem",
         "place": "Limerick, Ireland",
-        "role": "death",
+        "role": "residence",
         "url": "/posts/captain-george-james-burslem.html"
       }
     },
@@ -237,7 +237,7 @@
       "properties": {
         "person": "Phillip James Burslem",
         "place": "Coleorton, Leicestershire",
-        "role": "birth",
+        "role": "baptism",
         "url": "/posts/phillip-james-burslem.html"
       }
     },
@@ -349,7 +349,7 @@
       "properties": {
         "person": "Rollo Burslem",
         "place": "Reading, Berkshire",
-        "role": "death",
+        "role": "marriage",
         "url": "/posts/rollo-burslem.html"
       }
     }

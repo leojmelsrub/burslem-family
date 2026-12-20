@@ -1,61 +1,52 @@
-const CACHE_NAME = 'ss-site-v144';
+const CACHE_NAME = 'ss-site-v145';
 const CORE_ASSETS = [
-  '/',
-  '/index.html',
-  '/submit.html',
-  '/404.html',
-  '/map.html',
-  '/feed.xml',
-  '/assets/style.css?v=144',
-  '/assets/app.js?v=144',
-  '/images/logo.png.webp',
-  '/images/crest.png',
-  '/images/gb.svg',
-  '/images/map.svg',
-  '/data/locations.geojson',
-  '/images/search-icon.png'
+  '/', '/assets/style.css?v=145', '/assets/app.js?v=145',
+  '/assets/submit.js?v=145', '/assets/map.js?v=145',
+  '/images/logo.png.webp', '/images/crest.png', '/images/search-icon.png',
+  '/data/locations.geojson'
 ];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
-  );
-  self.skipWaiting();
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(CORE_ASSETS);
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => Promise.all(
-      keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-    ))
-  );
-  self.clients.claim();
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith('ss-site-v') && key !== CACHE_NAME)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  const url = new URL(req.url);
-  if (url.origin !== location.origin) return;
-  if (req.method !== 'GET') return;
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== location.origin || request.headers.has('range')) return;
+  const path = url.pathname + url.search;
+  const asset = CORE_ASSETS.includes(path) && /^\/(assets|images)\//.test(path);
+  const page = request.mode === 'navigate' && !url.search;
+  if (!asset && !page && path !== '/data/locations.geojson') return;
 
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req).then((res) => {
-        if (res && res.ok) {
-          const resClone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone));
-        }
-        return res;
-      }).catch(() => caches.match(req))
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(req).then((cached) => cached || fetch(req).then((res) => {
-      const resClone = res.clone();
-      caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone));
-      return res;
-    }))
-  );
+  // Only versioned assets and local images use the cache first.
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME).catch(() => null);
+    if (!cache) return fetch(request);
+    const cached = await cache.match(request);
+    if (asset && cached) return cached;
+    try {
+      const result = await fetch(request);
+      if (result.status === 200 && !result.redirected) {
+        event.waitUntil(cache.put(request, result.clone()).catch(() => {}));
+      }
+      return result;
+    } catch (error) {
+      if (cached) return cached;
+      throw error;
+    }
+  })());
 });

@@ -1,8 +1,11 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 /images/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400
 /data/*
-  Cache-Control: public, max-age=3600
-/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+/sw.js
+  Cache-Control: no-cache
+/feed.xml
+  Content-Type: application/rss+xml; charset=utf-8
   Cache-Control: public, max-age=300

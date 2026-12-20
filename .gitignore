@@ -2,3 +2,10 @@
 site/.DS_Store
 site/images/.DS_Store
 node_modules
+__pycache__/
+.claude/settings.local.json
+CLAUDE.local.md
+.env
+.env.*
+research-private/
+*-handoff.zip

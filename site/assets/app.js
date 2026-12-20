@@ -1,1 +1,176 @@
-(() => {const menu = document.querySelector('[data-menu]'); const toggle = document.querySelector('[data-menu-toggle]'); const scrim = document.querySelector('[data-menu-scrim]'); const closeBtn = document.querySelector('[data-menu-close]'); const body = document.body; const nav = document.querySelector('.nav'); let lastFocus = null; const focusableSelectors = 'a[href], button:not([disabled]), textarea, input, select, summary, [tabindex]:not([tabindex="-1"])'; const getFocusable = () => (menu ? Array.from(menu.querySelectorAll(focusableSelectors)).filter(el => !el.hasAttribute('disabled')) : []); const trapFocus = (e) => {if (!menu || !menu.classList.contains('open') || e.key !== 'Tab') return; const focusable = getFocusable(); if (!focusable.length) return; const first = focusable[0]; const last = focusable[focusable.length - 1]; if (e.shiftKey && document.activeElement === first) {e.preventDefault(); last.focus();} else if (!e.shiftKey && document.activeElement === last) {e.preventDefault(); first.focus();}}; const closeMenu = () => {if (!menu) return; menu.classList.remove('open'); if (scrim) scrim.classList.remove('open'); if (toggle) toggle.setAttribute('aria-expanded', 'false'); body.classList.remove('nav-open'); if (lastFocus) lastFocus.focus(); lastFocus = null;}; const openMenu = () => {if (!menu) return; lastFocus = document.activeElement; menu.classList.add('open'); if (scrim) scrim.classList.add('open'); if (toggle) toggle.setAttribute('aria-expanded', 'true'); body.classList.add('nav-open'); const focusable = getFocusable(); if (focusable.length) focusable[0].focus();}; if (toggle && menu) {toggle.addEventListener('click', () => {const isOpen = menu.classList.contains('open'); if (isOpen) closeMenu(); else openMenu();});} if (closeBtn) closeBtn.addEventListener('click', closeMenu); if (scrim) {scrim.addEventListener('click', closeMenu);} if (menu) {let startX = 0; let startY = 0; let tracking = false; menu.addEventListener('touchstart', (e) => {if (!menu.classList.contains('open')) return; const t = e.touches[0]; startX = t.clientX; startY = t.clientY; tracking = true;}, {passive: true}); menu.addEventListener('touchmove', (e) => {if (!tracking) return; const t = e.touches[0]; const dx = t.clientX - startX; const dy = t.clientY - startY; if (dx < -60 && Math.abs(dy) < 50) {tracking = false; closeMenu();}}, {passive: true}); menu.addEventListener('touchend', () => {tracking = false;}, {passive: true});} document.addEventListener('keydown', (e) => {if (e.key === 'Escape') closeMenu(); trapFocus(e);}); document.addEventListener('click', (e) => {const a = e.target.closest('a'); if (a && menu && menu.classList.contains('open')) {closeMenu();}}); const currentPath = window.location.pathname.replace(/\/index\.html$/, '/'); document.querySelectorAll('.menu a').forEach((link) => {const href = link.getAttribute('href'); if (!href) return; const normalized = href.replace(/\/index\.html$/, '/'); if (normalized === currentPath) {if (href === '/index.html' || currentPath === '/') return; link.classList.add('is-active');}}); const main = document.querySelector('main'); if (main) {main.classList.add('fade-enter'); requestAnimationFrame(() => {main.classList.add('fade-enter-active');});} const article = document.querySelector('.bio-theme'); if (article) {if (!document.querySelector('.reading-progress')) {const progress = document.createElement('div'); progress.className = 'reading-progress'; progress.innerHTML = '<div class="bar"></div>'; document.body.appendChild(progress);} if (!document.querySelector('.back-to-top')) {const back = document.createElement('button'); back.className = 'back-to-top'; back.type = 'button'; back.textContent = 'Back to top'; back.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'})); document.body.appendChild(back);}} const updateReadingUI = () => {const bar = document.querySelector('.reading-progress .bar'); const back = document.querySelector('.back-to-top'); if (bar) {const total = document.documentElement.scrollHeight - window.innerHeight; const pct = total > 0 ? (window.scrollY / total) * 100 : 0; bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;} if (back) {if (window.scrollY > 520) back.classList.add('show'); else back.classList.remove('show');}}; if (article) {window.addEventListener('scroll', updateReadingUI, {passive: true}); window.addEventListener('resize', updateReadingUI); updateReadingUI();} if (article && !article.querySelector('.toc')) {const headings = Array.from(article.querySelectorAll('h2[id]')); if (headings.length >= 3) {const toc = document.createElement('nav'); toc.className = 'toc'; const list = document.createElement('ul'); headings.forEach((h) => {const li = document.createElement('li'); const a = document.createElement('a'); a.href = `#${h.id}`; a.textContent = h.textContent.trim(); li.appendChild(a); list.appendChild(li);}); toc.innerHTML = '<h2>On this page</h2>'; toc.appendChild(list); const header = article.querySelector('.bio-header'); if (header && header.nextSibling) {header.parentNode.insertBefore(toc, header.nextSibling);} else {article.prepend(toc);}}} const observeToc = () => {const toc = document.querySelector('.toc'); if (!toc) return; const links = Array.from(toc.querySelectorAll('a')); const map = new Map(); links.forEach((link) => {const id = link.getAttribute('href').replace('#', ''); const target = document.getElementById(id); if (target) map.set(target, link);}); const observer = new IntersectionObserver((entries) => {entries.forEach((entry) => {const link = map.get(entry.target); if (!link) return; if (entry.isIntersecting) {links.forEach((l) => l.classList.remove('is-active')); link.classList.add('is-active');}});}, {rootMargin: '-20% 0px -70% 0px', threshold: 0.1}); map.forEach((_, target) => observer.observe(target));}; const searchInput = document.querySelector('.search-input'); const postList = document.querySelector('[data-post-list]'); const noResults = (() => {if (!postList) return null; const existing = document.querySelector('[data-no-results]'); if (existing) return existing; const div = document.createElement('div'); div.className = 'no-results'; div.dataset.noResults = 'true'; div.textContent = 'No results found. Try another name or clear the search.'; postList.parentNode.appendChild(div); return div;})(); const updateGroupVisibility = () => {if (!postList) return; postList.querySelectorAll('.century-group').forEach((section) => {const cards = Array.from(section.querySelectorAll('.post-card')); const visible = cards.some((card) => card.style.display !== 'none'); section.style.display = visible ? '' : 'none';});}; const updateNoResults = () => {if (!postList || !noResults) return; const cards = Array.from(postList.querySelectorAll('.post-card')); const visible = cards.some((card) => card.style.display !== 'none'); noResults.classList.toggle('show', !visible);}; const filterPosts = (query) => {if (!postList) return; const q = query.trim().toLowerCase(); postList.querySelectorAll('.post-card').forEach((card) => {const text = card.textContent.toLowerCase(); card.style.display = q === '' || text.includes(q) ? '' : 'none';}); updateGroupVisibility();updateNoResults();}; if (searchInput) {const params = new URLSearchParams(window.location.search); const preset = params.get('q') || ''; if (preset) {searchInput.value = preset; filterPosts(preset);updateNoResults();} searchInput.addEventListener('input', (e) => {filterPosts(e.target.value);}); searchInput.addEventListener('keydown', (e) => {if (e.key === 'Enter' && !postList) {const q = e.target.value.trim(); if (q) window.location.href = `/index.html?q=${encodeURIComponent(q)}`;}});} const buildCenturyGroups = () => {if (!postList || postList.dataset.grouped === 'true') return; const cards = Array.from(postList.querySelectorAll('.post-card')); if (!cards.length) return; const groups = {}; const order = []; cards.forEach((card) => {const century = card.getAttribute('data-century') || 'Other'; if (!groups[century]) {groups[century] = []; order.push(century);} groups[century].push(card);}); postList.innerHTML = ''; order.forEach((century) => {const section = document.createElement('section'); section.className = 'century-group'; section.dataset.centuryGroup = century; section.id = `century-${century}`; const title = document.createElement('h2'); title.className = 'century-title'; title.textContent = century; const container = document.createElement('div'); container.className = 'post-list-group'; groups[century].forEach((card) => container.appendChild(card)); section.appendChild(title); section.appendChild(container); postList.appendChild(section);}); postList.dataset.grouped = 'true'; const mainEl = document.querySelector('main'); if (mainEl && !document.querySelector('#top')) {const top = document.createElement('div'); top.id = 'top'; mainEl.prepend(top);}}; buildCenturyGroups(); observeToc(); const track = document.querySelector('.timeline-track'); const list = document.querySelector('[data-post-list]'); if (track && list) {track.addEventListener('click', (e) => {const btn = e.target.closest('.timeline-chip'); if (!btn) return; const century = btn.getAttribute('data-century'); track.querySelectorAll('.timeline-chip').forEach((b) => b.classList.remove('is-active')); btn.classList.add('is-active'); const cards = list.querySelectorAll('.post-card'); cards.forEach((card) => {const c = card.getAttribute('data-century'); if (century === 'all' || c === century) {card.style.display = '';} else {card.style.display = 'none';}}); updateGroupVisibility();updateNoResults();});} const updateNav = () => {if (!nav) return; const scrolled = window.scrollY > 8; nav.classList.toggle('scrolled', scrolled); body.classList.toggle('nav-compact', window.scrollY > 120);}; updateNav(); window.addEventListener('scroll', updateNav, {passive: true}); if ('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/sw.js');});}})();
+(() => {
+  const menu = document.querySelector('[data-menu]');
+  const toggle = document.querySelector('[data-menu-toggle]');
+  const scrim = document.querySelector('[data-menu-scrim]');
+  const close = menu.querySelector('[data-menu-close]');
+  const nav = document.querySelector('.nav');
+  const search = document.querySelector('.search-input');
+  const list = document.querySelector('[data-post-list]');
+  const article = document.querySelector('.bio-theme');
+
+  function setMenu(open) {
+    if (open === menu.classList.contains('open')) return;
+    menu.inert = !open;
+    menu.classList.toggle('open', open);
+    scrim.classList.toggle('open', open);
+    document.body.classList.toggle('nav-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    (open ? close : toggle).focus({ preventScroll: true });
+  }
+
+  toggle.addEventListener('click', () => setMenu(true));
+  close.addEventListener('click', () => setMenu(false));
+  scrim.addEventListener('click', () => setMenu(false));
+  menu.addEventListener('click', event => {
+    if (event.target.closest('a')) setMenu(false);
+  });
+  menu.addEventListener('keydown', event => {
+    if (event.key === 'Escape') setMenu(false);
+    if (event.key !== 'Tab') return;
+    const last = menu.querySelector('.nav-submit');
+    if (event.shiftKey ? event.target === close : event.target === last) {
+      event.preventDefault();
+      (event.shiftKey ? last : close).focus();
+    }
+  });
+  let start;
+  menu.addEventListener('touchstart', event => { start = event.touches[0]; }, { passive: true });
+  menu.addEventListener('touchend', event => {
+    const end = event.changedTouches[0];
+    if (start && start.clientX - end.clientX > 60 && Math.abs(start.clientY - end.clientY) < 50) {
+      setMenu(false);
+    }
+  }, { passive: true });
+
+  // Pages serves clean URLs, while the local static server uses filenames.
+  const normalize = path => path.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+  for (const link of menu.querySelectorAll('a')) {
+    if (normalize(link.pathname) === normalize(location.pathname)) {
+      link.classList.add('is-active');
+      link.setAttribute('aria-current', 'page');
+    }
+  }
+
+  search.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !search.value) search.blur();
+    if (event.key === 'Enter' && !list && search.value.trim() && !event.isComposing) {
+      location.assign('/index.html?q=' + encodeURIComponent(search.value.trim()));
+    }
+  });
+
+  if (list) {
+    const chips = document.querySelectorAll('.timeline-chip');
+    const sections = new Map();
+    const cards = Array.from(list.querySelectorAll('.post-card'));
+    for (const card of cards) {
+      const century = card.dataset.century;
+      if (!sections.has(century)) {
+        const section = document.createElement('section');
+        section.id = 'century-' + century;
+        section.className = 'century-group';
+        const heading = document.createElement('h2');
+        heading.className = 'century-title';
+        heading.textContent = century;
+        const group = document.createElement('div');
+        group.className = 'post-list-group';
+        section.append(heading, group);
+        list.append(section);
+        sections.set(century, group);
+      }
+      sections.get(century).append(card);
+    }
+    list.dataset.grouped = 'true';
+    const empty = document.querySelector('.no-results');
+    let active = 'all';
+
+    function filter() {
+      const query = search.value.trim().toLowerCase();
+      for (const card of cards) {
+        card.hidden = (active !== 'all' && active !== card.dataset.century)
+          || !card.textContent.toLowerCase().includes(query);
+      }
+      for (const group of sections.values()) {
+        group.parentElement.hidden = !group.querySelector('.post-card:not([hidden])');
+      }
+      for (const chip of chips) {
+        const selected = chip.dataset.century === active;
+        chip.classList.toggle('is-active', selected);
+        chip.setAttribute('aria-pressed', String(selected));
+      }
+      empty.hidden = cards.some(card => !card.hidden);
+      const url = new URL(location.href);
+      if (query) url.searchParams.set('q', search.value);
+      else url.searchParams.delete('q');
+      if (url.href !== location.href) history.replaceState(null, '', url);
+    }
+
+    search.value = new URLSearchParams(location.search).get('q') || '';
+    search.addEventListener('input', filter);
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        active = chip.dataset.century;
+        filter();
+      });
+    }
+    empty.querySelector('button').addEventListener('click', () => {
+      search.value = '';
+      active = 'all';
+      filter();
+      search.focus();
+    });
+    filter();
+  }
+
+  if (article) {
+    const headings = article.querySelectorAll('h2[id]');
+    if (headings.length >= 3 && !article.querySelector('.toc')) {
+      const toc = document.createElement('nav');
+      toc.className = 'toc';
+      toc.setAttribute('aria-label', 'On this page');
+      const title = document.createElement('h2');
+      title.textContent = 'On this page';
+      const links = document.createElement('ul');
+      for (const heading of headings) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = '#' + heading.id;
+        link.textContent = heading.textContent.trim();
+        item.append(link);
+        links.append(item);
+      }
+      toc.append(title, links);
+      article.querySelector('.bio-header').after(toc);
+    }
+    const progress = document.createElement('div');
+    progress.className = 'reading-progress';
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    progress.append(bar);
+    const back = document.createElement('button');
+    back.className = 'back-to-top';
+    back.textContent = 'Back to top';
+    back.addEventListener('click', () => {
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
+    });
+    document.body.append(progress, back);
+    function readingPosition() {
+      const height = document.documentElement.scrollHeight - innerHeight;
+      bar.style.width = Math.max(0, Math.min(100, scrollY / Math.max(1, height) * 100)) + '%';
+      back.hidden = scrollY <= 520;
+    }
+    window.addEventListener('scroll', readingPosition, { passive: true });
+    window.addEventListener('resize', readingPosition);
+    readingPosition();
+  }
+
+  function updateHeader() {
+    nav.classList.toggle('scrolled', scrollY > 8);
+    document.body.classList.toggle('nav-compact', scrollY > 120);
+  }
+  window.addEventListener('scroll', updateHeader, { passive: true });
+  updateHeader();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Offline cache unavailable', error));
+  }
+})();
