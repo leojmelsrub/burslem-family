@@ -55,10 +55,14 @@ def catalog():
             continue
         route = '/' if path.name == 'index.html' else '/' + path.relative_to(SITE).as_posix()
         url = canonical(route)
-        ET.SubElement(ET.SubElement(sitemap, 'url'), 'loc').text = url
+        entry = ET.SubElement(sitemap, 'url')
+        ET.SubElement(entry, 'loc').text = url
         if path.parent != SITE / 'posts':
             continue
         page = path.read_text(encoding='utf-8')
+        modified = re.search(r'<meta property="article:modified_time" content="([^"]+)">', page)
+        if modified:
+            ET.SubElement(entry, 'lastmod').text = modified[1]
         people[route] = unescape(re.search(r'<h1>([^<]+)</h1>', page)[1])
         pages[path] = page
         details[route] = {
@@ -67,6 +71,7 @@ def catalog():
             'description': unescape(re.search(r'<meta name="description" content="([^"]+)">', page)[1]),
             'image': re.search(r'<meta property="og:image" content="([^"]+)">', page)[1],
             'published': re.search(r'<meta name="rss-published" content="([^"]+)">', page),
+            'modified': modified,
         }
         item = ET.SubElement(channel, 'item')
         ET.SubElement(item, 'title').text = unescape(re.search(r'<title>([^<]+)</title>', page)[1])
@@ -124,6 +129,8 @@ def catalog():
         }
         if info['published']:
             article['datePublished'] = parsedate_to_datetime(info['published'][1]).isoformat()
+        if info['modified']:
+            article['dateModified'] = info['modified'][1]
         breadcrumb = {'@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': SITE_NAME, 'item': ORIGIN + '/'},
             {'@type': 'ListItem', 'position': 2, 'name': people[route], 'item': info['url']}]}
@@ -149,8 +156,9 @@ def catalog():
                                 lambda _: ld_script(collection), home, count=1, flags=re.S)
 
     lines = [f'# {SITE_NAME}', '', f'> {SITE_SUMMARY}', '',
-             'Each biography gives a chronological narrative, a table of key facts and links to related '
-             'family members. Dates qualified with c. or after are uncertain in the records.', '',
+             'Each biography is a narrative with numbered citations to the original records, a table of key '
+             'dates, a family list and the full source list. Dates qualified with c., about or after are '
+             'uncertain in the records.', '',
              '## Biographies', '']
     for route in home_order(home, people):
         info = details[route]

@@ -168,6 +168,57 @@
       const life = lives.find(entry => entry.link.pathname === link.pathname);
       if (life) link.dataset.years = life.years;
     }
+    // A citation opens its source beside the text. Without popover support the link still jumps to the list.
+    if ('popover' in HTMLElement.prototype) {
+      const note = document.createElement('div');
+      note.className = 'cite-note';
+      note.popover = 'auto';
+      note.tabIndex = -1;
+      note.setAttribute('role', 'dialog');
+      document.body.append(note);
+      let opener;
+      for (const link of article.querySelectorAll('.cite a')) {
+        link.setAttribute('aria-haspopup', 'dialog');
+        link.setAttribute('aria-expanded', 'false');
+        link.addEventListener('click', event => {
+          const source = document.getElementById(link.hash.slice(1));
+          if (!source || event.metaKey || event.ctrlKey || event.shiftKey) return;
+          event.preventDefault();
+          if (note.matches(':popover-open')) note.hidePopover();
+          const title = document.createElement('p');
+          title.className = 'cite-note-title';
+          title.textContent = link.getAttribute('aria-label');
+          const more = document.createElement('a');
+          more.className = 'cite-note-link';
+          more.href = link.hash;
+          more.textContent = 'See all sources';
+          more.addEventListener('click', () => { opener = null; note.hidePopover(); });
+          const parts = Array.from(source.querySelectorAll('.source-text, .source-note'), part => part.cloneNode(true));
+          for (const cite of parts.flatMap(part => Array.from(part.querySelectorAll('.cite')))) cite.remove();
+          note.replaceChildren(title, ...parts, more);
+          note.setAttribute('aria-label', title.textContent);
+          note.showPopover();
+          opener = link;
+          link.setAttribute('aria-expanded', 'true');
+          const mark = link.getBoundingClientRect();
+          const left = Math.max(16, Math.min(mark.left - 24, document.documentElement.clientWidth - note.offsetWidth - 16));
+          const below = mark.bottom + 10;
+          const fits = below + note.offsetHeight < innerHeight - 12;
+          note.style.left = (left + scrollX) + 'px';
+          note.style.top = (fits ? below : Math.max(nav.offsetHeight + 8, mark.top - note.offsetHeight - 10)) + scrollY + 'px';
+          note.focus({ preventScroll: true });
+        });
+      }
+      note.addEventListener('toggle', event => {
+        if (event.newState === 'open') return;
+        for (const link of article.querySelectorAll('.cite a[aria-expanded=true]')) {
+          if (link !== opener || !note.matches(':popover-open')) link.setAttribute('aria-expanded', 'false');
+        }
+        if (opener && !note.matches(':popover-open') && (document.activeElement === document.body || note.contains(document.activeElement))) {
+          opener.focus({ preventScroll: true });
+        }
+      });
+    }
     const progress = document.createElement('div');
     progress.className = 'reading-progress';
     const bar = document.createElement('div');

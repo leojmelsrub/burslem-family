@@ -36,7 +36,7 @@ Keep the full folder together and publish only `site/`.
 | --- | --- |
 | Home | `site/index.html` contains the hero, century buttons and the register of lives. Each card draws its lifespan on a shared 1650 to 1930 scale from its `--born` and `--died` style values. `site/assets/app.js` combines query and century filters and handles searches from other pages via the q parameter. |
 | Navigation | `partials/` holds the header, slide-out menu and footer. A Python script embeds them into each page. The menu supports keyboard focus, Escape, the backdrop and swipe dismissal. |
-| Reading | The shared stylesheet supplies typography (IM Fell English and Source Serif 4, self-hosted in `site/fonts/`), the register and responsive layout. The script builds a table of contents for articles with at least three h2 elements with IDs, a lifespan scale from the menu's `data-born` and `data-died` values, reading progress and a return-to-top button. |
+| Reading | The shared stylesheet supplies typography (IM Fell English and Source Serif 4, self-hosted in `site/fonts/`), the register and responsive layout. The script builds a table of contents for articles with at least three h2 elements with IDs, a lifespan scale from the menu's `data-born` and `data-died` values, source notes that open from citation numbers, reading progress and a return-to-top button. |
 | Map | `site/map.html` uses Mapbox GL JS and `site/data/locations.geojson`. People with identical coordinates share a popup. An HTML directory remains available when the map or location request fails. Points can represent towns rather than exact buildings. |
 | Contributions | `site/submit.html` collects text and contact details. `site/assets/submit.js` requests a reCAPTCHA token before submitting to Formspree. No form entry is automatically published. The form has no file upload field. |
 | Discovery | Each article has a canonical URL, a visible breadcrumb and standfirst, social descriptions, a share image and hand-written Person JSON-LD with an `@id` and documented family links (`parent`, `children`, `sibling`, `relatedTo`). The catalog script produces `site/feed.xml`, `site/sitemap.xml`, `site/llms.txt`, the map directory and the generated `data-catalog` JSON-LD (Article and BreadcrumbList on each biography, Organization, WebSite and ItemList on the homepage). `scripts/make_share_images.py` draws the 1200x630 images in `site/images/share/` and needs Pillow. The robots file advertises the sitemap. GA4 is included on the public pages. |
@@ -91,6 +91,15 @@ review. Keep it local."
    descriptive h2 headings with stable unique IDs, a facts table, actual
    sources and relevant links. Retain the article's `bio-theme` class.
    A generic invitation to contribute is not a citation.
+   Cite each claim with `<sup class="cite"><a href="#source-4" id="cite-4-1"
+   aria-label="Source 4">4</a></sup>` and list the source as
+   `<li id="source-4" value="4">` in `<ol class="source-list">`. Keep the
+   original citation wording in `.source-text` and put editorial comments
+   in `.source-note`. Use a dagger and `#source-unnumbered` for details the
+   family record states without a source, and letters for outside sources
+   added by the site. The script opens a cited source beside the text.
+   After a substantial revision update `article:modified_time` and the
+   visible revised date. The catalog script copies it to the sitemap.
 4. Use the same display name in the Person object, menu, card and map.
    Keep the description identical across the description, Open Graph,
    Twitter and Person fields. Escape HTML and use valid JSON. Omit

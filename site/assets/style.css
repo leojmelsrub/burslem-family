@@ -88,7 +88,7 @@ body.nav-compact{--nav-height:50px}
 
 /* Home: century filter */
 .timeline-strip{max-width:var(--wide);margin:0 auto;padding:0 24px}
-.timeline-track{display:flex;gap:1.75rem;border-bottom:1px solid var(--ink);overflow-x:auto}
+.timeline-track{display:flex;gap:1.75rem;border-bottom:1px solid var(--ink);overflow-x:auto;overflow-y:hidden}
 .timeline-chip{position:relative;min-height:44px;padding:0 0 2px;border:0;background:none;cursor:pointer;font-family:var(--display);font-size:1.3rem;color:var(--faded);white-space:nowrap}
 .timeline-chip:hover{color:var(--ink)}
 .timeline-chip.is-active{color:var(--ink)}
@@ -172,6 +172,60 @@ article img{max-width:100%;height:auto}
 .bio-theme thead th{border-top:0;border-bottom:1px solid var(--ink);padding-bottom:.45rem;background:none;color:var(--faded);font-weight:400;font-style:italic;font-size:.9rem;letter-spacing:0;text-transform:none}
 .bio-theme tbody td:first-child{width:38%;color:var(--faded);font-style:italic}
 .bio-theme tbody tr:last-child td{border-bottom:1px solid var(--rule)}
+.bio-theme .livings-table tbody td:first-child{width:auto}
+.bio-theme .claims-table tbody td:first-child{width:46%;padding-right:1.5rem}
+
+/* Display lines never break inside a word */
+.bio-theme .standfirst,.bio-theme .quote-box,.testimony dd{hyphens:manual;-webkit-hyphens:manual}
+
+.bio-theme td,.family-list dd,.docket dd{overflow-wrap:anywhere}
+
+/* Citations: the record's own source numbers, set as rubric marks */
+.bio-theme .cite{font-family:var(--text);font-size:.68em;font-style:normal;font-weight:600;line-height:0;vertical-align:super;font-variant-numeric:lining-nums;white-space:nowrap;text-indent:0;letter-spacing:0}
+.bio-theme .cite a{padding:.5em .16em;color:var(--rubric);text-decoration:none}
+.bio-theme .cite a:hover{text-decoration:underline;text-decoration-color:currentColor}
+.bio-theme .cite a[aria-expanded=true]{background:#e9cfc8}
+.cite-note{position:absolute;inset:auto;margin:0;width:min(24rem,calc(100vw - 2rem));max-height:min(20rem,60vh);overflow:auto;padding:1rem 1.1rem 1.1rem;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-family:var(--text);font-size:.95rem;line-height:1.5;overflow-wrap:anywhere}
+.cite-note:focus{outline:none}
+.cite-note .cite-note-title{margin:0 0 .4rem;font-family:var(--display);font-size:1.15rem;line-height:1.2;color:var(--rubric)}
+.cite-note a{text-decoration:underline;text-underline-offset:3px}
+.cite-note .cite-note-link{display:inline-block;margin-top:.6rem;padding:.35rem 0}
+.source-text,.source-note{display:block}
+.source-text+.source-text{margin-top:.35rem}
+.source-note{margin-top:.25rem;font-style:italic;color:var(--faded)}
+.sources .source-text:nth-last-child(2),.sources .source-note:nth-last-child(2){display:inline}
+
+/* Source list */
+.source-list{margin:1.5rem 0;padding:0 0 0 2.4rem;font-size:1rem;line-height:1.5;font-variant-numeric:lining-nums}
+.source-list li{padding:.55rem 0 .55rem .35rem;overflow-wrap:anywhere;scroll-margin-top:calc(var(--nav-height) + 24px)}
+.source-list li::marker{color:var(--rubric)}
+.source-list li:target,.source-extra:target{background:var(--vellum);box-shadow:0 0 0 .5rem var(--vellum)}
+.bio-theme .sources .source-back{display:inline-block;padding:.25rem 0;color:var(--faded);font-weight:400;font-size:.9rem}
+.bio-theme .sources .source-extra{position:relative;margin:0;padding:.55rem 0 .55rem 2.75rem;color:var(--ink);line-height:1.5;overflow-wrap:anywhere;scroll-margin-top:calc(var(--nav-height) + 24px)}
+.source-mark{position:absolute;left:1.35rem;color:var(--rubric)}
+.bio-theme .sources .source-foot{margin-top:1.75rem}
+
+/* Case headings: court, charge, outcome */
+.docket{margin:0 0 1.5rem;border-top:1px solid var(--ink);line-height:1.45}
+.docket div{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--rule)}
+.docket dt,.family-list dt{color:var(--faded);font-style:italic}
+.docket dd,.family-list dd,.testimony dd{margin:0}
+
+/* Witness evidence, question and answer */
+.testimony{margin:2.25rem 0 2.5rem;padding:0}
+.testimony dl{margin:0;display:grid;gap:.7rem}
+.testimony dl div{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:1rem;align-items:baseline}
+.testimony dt{color:var(--faded);font-size:.95rem;text-align:right}
+.testimony dd{font-family:var(--display);font-size:1.3rem;line-height:1.35}
+.testimony figcaption{margin:1rem 0 0 9rem;font-size:.95rem;color:var(--faded)}
+
+/* Family */
+.family-list{margin:1.25rem 0 2.5rem;line-height:1.5}
+.family-list>div{display:grid;grid-template-columns:38% minmax(0,1fr);padding:.7rem 0;border-top:1px solid var(--rule)}
+.family-list>div:last-child{border-bottom:1px solid var(--rule)}
+.family-list dt{padding-right:.75rem}
+.family-list ul{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.related .relation{margin-left:.4rem;font-family:var(--text);font-size:.95rem;font-style:italic;color:var(--faded)}
 
 .sources,.related{margin-top:2.5rem}
 .sources h2,.related h2{margin:0 0 .75rem;font-size:1.5rem}
@@ -266,6 +320,19 @@ body:not(.home) .hero p{max-width:36rem;color:var(--faded);font-size:1.15rem;mar
   .bio-theme p{font-size:1.0625rem;line-height:1.68;hyphens:auto}
   .bio-theme .court-martial-box,.bio-theme .dispatch-box,.bio-theme .expedition-box,.bio-theme .incident-box,.bio-theme .institution-box,.bio-theme .notable-event,.bio-theme .preface-box,.bio-theme .quote,.bio-theme .quote-box,.bio-theme .schoolmaster-box{padding-left:1rem}
   .bio-theme tbody td:first-child{width:40%}
+  .family-list>div{grid-template-columns:minmax(0,1fr);gap:.2rem}
+  .testimony dl div{grid-template-columns:minmax(0,1fr);gap:0}
+  .testimony dt{text-align:left}
+  .testimony figcaption{margin-left:0}
+  .docket div{grid-template-columns:5.5rem minmax(0,1fr);gap:.75rem}
+  .livings-table thead,.claims-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .livings-table tr,.claims-table tr{display:block;padding:.75rem 0;border-top:1px solid var(--rule)}
+  .bio-theme .livings-table td,.bio-theme .claims-table td,.bio-theme .livings-table td:first-child,.bio-theme .claims-table td:first-child,.bio-theme .claims-table tbody tr:last-child td,.bio-theme .livings-table tbody tr:last-child td{position:relative;display:block;width:auto;padding:.2rem 0 .2rem 6.75rem;border:0}
+  .bio-theme .livings-table tbody td:first-child{color:var(--ink);font-style:normal}
+  .livings-table td::before{position:absolute;left:0}
+  .livings-table td::before,.claims-table td::before{content:attr(data-label);color:var(--faded);font-style:italic}
+  .bio-theme .claims-table tbody td,.bio-theme .claims-table tbody td:first-child,.bio-theme .claims-table tbody tr:last-child td{width:auto;padding:.3rem 0}
+  .claims-table td::before{display:block;font-size:.9rem}
   .bio-theme{overflow-wrap:break-word}
   .life-scale-axis span:nth-child(even){display:none}
 }
@@ -278,7 +345,7 @@ body:not(.home) .hero p{max-width:36rem;color:var(--faded);font-size:1.15rem;mar
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 @media print{
-  .nav,.menu,.menu-scrim,.back-to-top,.reading-progress,.toc,.timeline-strip,.footer{display:none!important}
+  .nav,.menu,.menu-scrim,.back-to-top,.reading-progress,.toc,.timeline-strip,.footer,.cite-note,.source-back{display:none!important}
   .site-shell{padding-top:0}
   body{background:#fff}
 }
